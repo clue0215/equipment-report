@@ -1,0 +1,2126 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>설비장애 보고 - 통합 시스템</title>
+    <style>
+        /* Confluence 스타일 초기화 */
+        #equipment-report-container * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        #equipment-report-container {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            background: #f5f7fa !important;
+            padding: 20px !important;
+            max-width: 1400px !important;
+            margin: 0 auto !important;
+        }
+        
+        #equipment-report-container p, 
+        #equipment-report-container div, 
+        #equipment-report-container span,
+        #equipment-report-container button,
+        #equipment-report-container input,
+        #equipment-report-container select,
+        #equipment-report-container textarea {
+            all: revert !important;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+        }
+        
+        .erc-header {
+            background: white !important;
+            border-radius: 12px !important;
+            padding: 25px !important;
+            margin-bottom: 25px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+        
+        .erc-header h1 {
+            font-size: 28px !important;
+            color: #333 !important;
+            font-weight: 700 !important;
+            margin: 0 !important;
+        }
+        
+        .erc-header-subtitle {
+            font-size: 12px !important;
+            color: #999 !important;
+            margin-top: 5px !important;
+        }
+        
+        .erc-header-right {
+            display: flex !important;
+            gap: 10px !important;
+            align-items: center !important;
+        }
+        
+        .erc-header-btn {
+            padding: 10px 20px !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-sync-btn {
+            background: #10b981 !important;
+            color: white !important;
+        }
+        
+        .erc-data-btn {
+            background: #667eea !important;
+            color: white !important;
+        }
+        
+        .erc-date-display {
+            padding: 10px 20px !important;
+            background: #f0f0f0 !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            color: #666 !important;
+        }
+        
+        .erc-sync-status {
+            font-size: 11px !important;
+            color: #999 !important;
+            margin-top: 5px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+        
+        .erc-tab-menu {
+            background: white !important;
+            border-radius: 12px !important;
+            padding: 0 !important;
+            margin-bottom: 25px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+            overflow: hidden !important;
+        }
+        
+        .erc-tab-buttons {
+            display: grid !important;
+            grid-template-columns: repeat(4, 1fr) !important;
+            border-bottom: 2px solid #e0e0e0 !important;
+        }
+        
+        .erc-tab-btn {
+            padding: 20px !important;
+            background: #f0f0f0 !important;
+            color: #333 !important;
+            border: none !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-tab-btn:hover {
+            background: #e8e8e8 !important;
+        }
+        
+        .erc-tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+        }
+        
+        .erc-tab-content {
+            display: none !important;
+        }
+        
+        .erc-tab-content.active {
+            display: block !important;
+        }
+        
+        .erc-card {
+            background: white !important;
+            border-radius: 12px !important;
+            padding: 25px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+            margin-bottom: 25px !important;
+        }
+        
+        .erc-card-title {
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            color: #333 !important;
+            margin-bottom: 20px !important;
+            border-bottom: 3px solid #667eea !important;
+            padding-bottom: 12px !important;
+        }
+        
+        .erc-hub-selector {
+            display: flex !important;
+            gap: 10px !important;
+            margin-bottom: 25px !important;
+            flex-wrap: wrap !important;
+        }
+        
+        .erc-hub-btn {
+            padding: 10px 20px !important;
+            border: 2px solid #e0e0e0 !important;
+            background: white !important;
+            border-radius: 8px !important;
+            cursor: pointer !important;
+            font-weight: 600 !important;
+            font-size: 13px !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-hub-btn:hover {
+            border-color: #667eea !important;
+            background: #f8f9ff !important;
+        }
+        
+        .erc-hub-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            border-color: #667eea !important;
+        }
+        
+        .erc-main-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 25px !important;
+            margin-bottom: 25px !important;
+        }
+        
+        .erc-kpi-mini {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 15px !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .erc-kpi-box {
+            border-radius: 8px !important;
+            padding: 20px !important;
+            color: white !important;
+            text-align: center !important;
+        }
+        
+        .erc-kpi-box .number {
+            font-size: 28px !important;
+            font-weight: 700 !important;
+            margin-bottom: 5px !important;
+        }
+        
+        .erc-kpi-box .label {
+            font-size: 11px !important;
+            opacity: 0.9 !important;
+        }
+        
+        .erc-center-circles {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+            gap: 20px !important;
+            margin-top: 20px !important;
+        }
+        
+        .erc-center-circle {
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 12px !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-center-circle:hover {
+            transform: scale(1.05) !important;
+        }
+        
+        .erc-circle-chart {
+            width: 120px !important;
+            height: 120px !important;
+            border-radius: 50% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            position: relative !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+        }
+        
+        .erc-circle-inner {
+            width: 100px !important;
+            height: 100px !important;
+            border-radius: 50% !important;
+            background: white !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        
+        .erc-circle-number {
+            font-size: 24px !important;
+            font-weight: 700 !important;
+            color: #333 !important;
+        }
+        
+        .erc-circle-label {
+            font-size: 10px !important;
+            color: #999 !important;
+        }
+        
+        .erc-center-name {
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: #333 !important;
+            text-align: center !important;
+            max-width: 140px !important;
+            word-break: break-word !important;
+        }
+        
+        .erc-detail-section {
+            background: white !important;
+            border-radius: 12px !important;
+            padding: 25px !important;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08) !important;
+            margin-top: 25px !important;
+            display: none !important;
+        }
+        
+        .erc-detail-section.active {
+            display: block !important;
+            animation: erc-slideIn 0.3s ease !important;
+        }
+        
+        @keyframes erc-slideIn {
+            from {
+                opacity: 0 !important;
+                transform: translateY(-10px) !important;
+            }
+            to {
+                opacity: 1 !important;
+                transform: translateY(0) !important;
+            }
+        }
+        
+        .erc-detail-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .erc-detail-header .title {
+            font-size: 20px !important;
+            font-weight: 700 !important;
+            color: #333 !important;
+        }
+        
+        .erc-close-btn {
+            padding: 8px 15px !important;
+            background: #f0f0f0 !important;
+            border: none !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            font-weight: 600 !important;
+        }
+        
+        .erc-kpi-grid {
+            display: grid !important;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+            gap: 15px !important;
+            margin-bottom: 25px !important;
+        }
+        
+        .erc-kpi-card {
+            background: #f8f9fa !important;
+            padding: 15px !important;
+            border-radius: 8px !important;
+            border-left: 4px solid #667eea !important;
+            text-align: center !important;
+        }
+        
+        .erc-kpi-card .label {
+            font-size: 11px !important;
+            color: #999 !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+        }
+        
+        .erc-kpi-card .value {
+            font-size: 24px !important;
+            font-weight: 700 !important;
+            color: #333 !important;
+        }
+        
+        .erc-equipment-list {
+            margin-top: 20px !important;
+        }
+        
+        .erc-equipment-item {
+            background: #f8f9fa !important;
+            padding: 15px !important;
+            border-radius: 8px !important;
+            margin-bottom: 12px !important;
+            border-left: 4px solid #667eea !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-equipment-item:hover {
+            background: #f0f0f0 !important;
+            transform: translateX(5px) !important;
+        }
+        
+        .erc-equipment-rank {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+            width: 28px !important;
+            height: 28px !important;
+            border-radius: 50% !important;
+            font-weight: 700 !important;
+            font-size: 12px !important;
+            margin-right: 10px !important;
+        }
+        
+        .erc-equipment-info {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 8px !important;
+        }
+        
+        .erc-equipment-name {
+            font-weight: 700 !important;
+            color: #333 !important;
+            font-size: 14px !important;
+        }
+        
+        .erc-equipment-count {
+            background: #667eea !important;
+            color: white !important;
+            padding: 4px 10px !important;
+            border-radius: 20px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+        }
+        
+        .erc-equipment-stats {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr 1fr !important;
+            gap: 10px !important;
+            margin-top: 10px !important;
+            font-size: 12px !important;
+        }
+        
+        .erc-stat {
+            background: white !important;
+            padding: 8px !important;
+            border-radius: 6px !important;
+            text-align: center !important;
+        }
+        
+        .erc-stat-label {
+            color: #999 !important;
+            font-size: 10px !important;
+            margin-bottom: 4px !important;
+        }
+        
+        .erc-stat-value {
+            color: #333 !important;
+            font-weight: 700 !important;
+        }
+        
+        .erc-equipment-reason {
+            background: white !important;
+            padding: 10px !important;
+            border-radius: 6px !important;
+            margin-top: 10px !important;
+            font-size: 12px !important;
+            color: #666 !important;
+            border-left: 3px solid #f093fb !important;
+        }
+        
+        .erc-reason-label {
+            color: #999 !important;
+            font-size: 10px !important;
+            margin-bottom: 4px !important;
+            font-weight: 600 !important;
+        }
+        
+        /* 133버전 스타일 */
+        .erc-textarea {
+            width: 100% !important;
+            height: 200px !important;
+            padding: 15px !important;
+            border: 2px solid #e0e0e0 !important;
+            border-radius: 8px !important;
+            font-family: 'Courier New', monospace !important;
+            font-size: 13px !important;
+            resize: none !important;
+            color: #333 !important;
+            margin-bottom: 15px !important;
+        }
+        
+        .erc-button-group {
+            display: flex !important;
+            gap: 10px !important;
+            margin-bottom: 15px !important;
+        }
+        
+        .erc-btn {
+            padding: 12px 24px !important;
+            border: none !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+        }
+        
+        .erc-btn-secondary {
+            background: #f0f0f0 !important;
+            color: #333 !important;
+        }
+        
+        .erc-btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%) !important;
+            color: white !important;
+        }
+        
+        .erc-two-column {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr !important;
+            gap: 25px !important;
+            margin-bottom: 25px !important;
+        }
+        
+        .erc-info-box {
+            background: #f8f9fa !important;
+            padding: 15px !important;
+            border-radius: 8px !important;
+            border-left: 4px solid #667eea !important;
+            margin-bottom: 12px !important;
+        }
+        
+        .erc-info-label {
+            font-size: 12px !important;
+            color: #999 !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            text-transform: uppercase !important;
+        }
+        
+        .erc-info-value {
+            font-size: 16px !important;
+            color: #333 !important;
+            font-weight: 600 !important;
+        }
+        
+        .erc-message {
+            padding: 15px 20px !important;
+            border-radius: 8px !important;
+            margin-top: 15px !important;
+            font-size: 14px !important;
+            display: none !important;
+        }
+        
+        .erc-message.success {
+            background: #d4edda !important;
+            color: #155724 !important;
+            border: 1px solid #c3e6cb !important;
+        }
+        
+        .erc-message.error {
+            background: #f8d7da !important;
+            color: #721c24 !important;
+            border: 1px solid #f5c6cb !important;
+        }
+        
+        .erc-calendar-grid {
+            display: grid !important;
+            grid-template-columns: repeat(7, 1fr) !important;
+            gap: 10px !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .erc-calendar-btn {
+            padding: 10px !important;
+            background: #f5f5f5 !important;
+            border: none !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            text-align: center !important;
+            font-weight: 600 !important;
+            color: #999 !important;
+            transition: all 0.2s ease !important;
+        }
+        
+        .erc-calendar-btn:hover {
+            transform: scale(1.05) !important;
+        }
+        
+        .erc-calendar-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white !important;
+        }
+        
+        .erc-reports-list {
+            background: #f8f9fa !important;
+            border-radius: 8px !important;
+            padding: 20px !important;
+        }
+        
+        .erc-report-item {
+            background: white !important;
+            border-left: 4px solid #667eea !important;
+            padding: 15px !important;
+            margin-bottom: 10px !important;
+            border-radius: 6px !important;
+            cursor: pointer !important;
+            transition: all 0.3s ease !important;
+        }
+        
+        .erc-report-item:hover {
+            background: #f0f0f0 !important;
+            transform: translateX(5px) !important;
+        }
+        
+        .erc-download-section {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr 1fr !important;
+            gap: 15px !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .erc-download-input {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        
+        .erc-download-input label {
+            font-size: 12px !important;
+            color: #999 !important;
+            font-weight: 600 !important;
+            margin-bottom: 8px !important;
+            text-transform: uppercase !important;
+        }
+        
+        .erc-download-input input,
+        .erc-download-input select {
+            padding: 12px !important;
+            border: 2px solid #e0e0e0 !important;
+            border-radius: 8px !important;
+            font-size: 14px !important;
+        }
+        
+        .erc-stats-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            border-radius: 8px !important;
+            padding: 20px !important;
+            color: white !important;
+            display: grid !important;
+            grid-template-columns: 1fr 1fr 1fr !important;
+            gap: 15px !important;
+            text-align: center !important;
+            margin-bottom: 20px !important;
+        }
+        
+        .erc-stat-item {
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        
+        .erc-stat-item .label {
+            font-size: 12px !important;
+            opacity: 0.9 !important;
+            margin-bottom: 5px !important;
+        }
+        
+        .erc-stat-item .number {
+            font-size: 28px !important;
+            font-weight: 700 !important;
+        }
+        
+        .erc-history-item {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%) !important;
+            border-left: 4px solid #28a745 !important;
+            padding: 15px !important;
+            margin-bottom: 12px !important;
+            border-radius: 8px !important;
+        }
+        
+        .erc-history-item .equipment {
+            font-weight: 700 !important;
+            color: #155724 !important;
+            margin-bottom: 8px !important;
+            font-size: 15px !important;
+        }
+        
+        .erc-history-item .info {
+            font-size: 13px !important;
+            color: #155724 !important;
+            opacity: 0.8 !important;
+        }
+        
+        .erc-modal {
+            display: none !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+            background: rgba(0,0,0,0.5) !important;
+            z-index: 1000 !important;
+            align-items: center !important;
+            justify-content: center !important;
+            overflow-y: auto !important;
+        }
+        
+        .erc-modal.active {
+            display: flex !important;
+        }
+        
+        .erc-modal-content {
+            background: white !important;
+            border-radius: 12px !important;
+            width: 90% !important;
+            max-width: 700px !important;
+            margin: 20px auto !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3) !important;
+        }
+        
+        .erc-modal-header {
+            padding: 25px !important;
+            border-bottom: 1px solid #eee !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+        
+        .erc-modal-body {
+            padding: 25px !important;
+            max-height: 60vh !important;
+            overflow-y: auto !important;
+        }
+        
+        .erc-modal-footer {
+            padding: 20px 25px !important;
+            border-top: 1px solid #eee !important;
+            display: flex !important;
+            justify-content: flex-end !important;
+            gap: 10px !important;
+        }
+    </style>
+</head>
+<body>
+<div id="equipment-report-container">
+    <!-- 헤더 -->
+    <div class="erc-header">
+        <div>
+            <h1>⚙️ 설비장애 보고 - 통합 시스템</h1>
+            <div class="erc-sync-status">
+                <span id="syncIcon">⏳</span>
+                <span id="syncText">준비 완료</span>
+                <span id="syncTime"></span>
+            </div>
+        </div>
+        <div class="erc-header-right">
+            <div class="erc-date-display" id="currentDate">📅 2026.04.24</div>
+            <button class="erc-header-btn erc-sync-btn" onclick="manualSync()">🔄 즉시 동기화</button>
+            <button class="erc-header-btn erc-data-btn" onclick="showDataManagement()">💾 데이터 관리</button>
+        </div>
+    </div>
+
+    <!-- 탭 메뉴 -->
+    <div class="erc-tab-menu">
+        <div class="erc-tab-buttons">
+            <button class="erc-tab-btn active" onclick="switchTab('summary')">📊 종합 요약</button>
+            <button class="erc-tab-btn" onclick="switchTab('input')">📝 데이터 입력</button>
+            <button class="erc-tab-btn" onclick="switchTab('calendar')">📅 날짜별 조회</button>
+            <button class="erc-tab-btn" onclick="switchTab('download')">📥 기간 다운로드</button>
+        </div>
+    </div>
+
+    <!-- TAB 1: 종합 요약 (센터별 현황) -->
+    <div id="summaryTab" class="erc-tab-content active">
+        <!-- 거점 선택 -->
+        <div class="erc-hub-selector" id="hubSelector"></div>
+
+        <!-- 메인 그리드 -->
+        <div class="erc-main-grid">
+            <!-- 좌측: KPI -->
+            <div class="erc-card">
+                <div class="erc-kpi-mini">
+                    <div class="erc-kpi-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <div class="number" id="kpiTotal">0</div>
+                        <div class="label">총 작업</div>
+                    </div>
+                    <div class="erc-kpi-box" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="number" id="kpiTime">0</div>
+                        <div class="label">누적시간</div>
+                    </div>
+                </div>
+                <div class="erc-card-title">📊 센터 수</div>
+                <div style="text-align: center; padding: 20px;">
+                    <div style="font-size: 36px; font-weight: 700; color: #667eea;" id="centerCount">0</div>
+                    <div style="font-size: 12px; color: #999; margin-top: 5px;">개 센터</div>
+                </div>
+            </div>
+
+            <!-- 우측: 통계 -->
+            <div class="erc-card">
+                <div class="erc-card-title">📈 통계</div>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">평균 응답 시간</div>
+                        <div class="erc-info-value" style="color: #667eea;" id="avgResponse">0분</div>
+                    </div>
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">평균 복구 시간</div>
+                        <div class="erc-info-value" style="color: #4facfe;" id="avgRecovery">0분</div>
+                    </div>
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">최대 작업 센터</div>
+                        <div class="erc-info-value" style="color: #43e97b;" id="maxCenter">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 센터별 원형 그래프 -->
+        <div class="erc-card">
+            <div class="erc-card-title">🏢 센터별 현황</div>
+            <p style="font-size: 13px; color: #999; margin-bottom: 20px;">각 센터를 클릭하면 설비별 장애 현황을 볼 수 있습니다.</p>
+            <div class="erc-center-circles" id="centerCircles"></div>
+        </div>
+
+        <!-- 상세 정보 섹션 -->
+        <div class="erc-detail-section" id="detailSection">
+            <div class="erc-detail-header">
+                <div class="title">📍 <span id="detailCenterName">센터명</span> 설비별 장애 현황</div>
+                <button class="erc-close-btn" onclick="closeDetail()">✕ 닫기</button>
+            </div>
+            <div class="erc-kpi-grid">
+                <div class="erc-kpi-card">
+                    <div class="label">총 장애 건수</div>
+                    <div class="value" style="color: #667eea;" id="detailTotalCount">-</div>
+                </div>
+                <div class="erc-kpi-card">
+                    <div class="label">평균 응답 시간</div>
+                    <div class="value" style="color: #f093fb;" id="detailAvgResponse">-</div>
+                </div>
+                <div class="erc-kpi-card">
+                    <div class="label">평균 복구 시간</div>
+                    <div class="value" style="color: #4facfe;" id="detailAvgRecovery">-</div>
+                </div>
+                <div class="erc-kpi-card">
+                    <div class="label">누적 시간</div>
+                    <div class="value" style="color: #43e97b;" id="detailTotalTime">-</div>
+                </div>
+            </div>
+            <div style="margin-top: 30px;">
+                <div style="font-size: 14px; font-weight: 700; color: #333; margin-bottom: 15px;">🔧 설비별 장애 순위</div>
+                <div class="erc-equipment-list" id="equipmentList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: 데이터 입력 -->
+    <div id="inputTab" class="erc-tab-content">
+        <div class="erc-card">
+            <div class="erc-card-title">📝 데이터 입력</div>
+            <div style="margin-bottom: 25px;">
+                <textarea id="rawText" class="erc-textarea" placeholder="보고 내용을 여기에 붙여넣으세요..."></textarea>
+            </div>
+            <div class="erc-button-group">
+                <button class="erc-btn erc-btn-primary" onclick="parseData()">🔄 데이터 파싱</button>
+                <button class="erc-btn erc-btn-secondary" onclick="clearInput()">초기화</button>
+            </div>
+        </div>
+
+        <div class="erc-two-column">
+            <!-- 좌측: 파싱된 데이터 -->
+            <div class="erc-card">
+                <div class="erc-card-title">✅ 파싱된 데이터</div>
+                
+                <div class="erc-info-box">
+                    <div class="erc-info-label">🏢 거점</div>
+                    <div class="erc-info-value" id="hubDisplay">-</div>
+                    <div id="hubStatus" style="margin-top: 8px;"></div>
+                </div>
+
+                <div class="erc-info-box">
+                    <div class="erc-info-label">🏢 센터</div>
+                    <div class="erc-info-value" id="centerDisplay">-</div>
+                    <div id="centerStatus" style="margin-top: 8px;"></div>
+                </div>
+
+                <button class="erc-btn erc-btn-success" style="width: 100%; margin-top: 20px;" onclick="submitData()">✅ 데이터 저장</button>
+                <div id="message" class="erc-message"></div>
+            </div>
+
+            <!-- 우측: 상세 정보 -->
+            <div class="erc-card">
+                <div class="erc-card-title">📊 상세 정보</div>
+                
+                <div class="erc-info-box">
+                    <div class="erc-info-label">작업 일자</div>
+                    <div class="erc-info-value" id="troubleDateDisplay">-</div>
+                </div>
+
+                <div class="erc-info-box">
+                    <div class="erc-info-label">설비명</div>
+                    <div class="erc-info-value" id="equipmentDisplay">-</div>
+                </div>
+
+                <div class="erc-info-box">
+                    <div class="erc-info-label">원인</div>
+                    <div class="erc-info-value" id="causeDisplay">-</div>
+                </div>
+
+                <div class="erc-info-box">
+                    <div class="erc-info-label">조치자</div>
+                    <div class="erc-info-value" id="workerDisplay">-</div>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <div class="erc-info-label">⏰ 시간 정보</div>
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">장애접수</div>
+                        <div class="erc-info-value" id="reportTimeDisplay">-</div>
+                    </div>
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">현장도착</div>
+                        <div class="erc-info-value" id="arrivalTimeDisplay">-</div>
+                    </div>
+                    <div class="erc-info-box">
+                        <div class="erc-info-label">조치시간</div>
+                        <div class="erc-info-value" id="actionTimeDisplay">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 최근 입력 이력 -->
+        <div class="erc-card">
+            <div class="erc-card-title">📋 최근 입력 이력</div>
+            <div id="history">
+                <p style="color: #999; font-size: 14px;">아직 입력 이력이 없습니다</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: 날짜별 조회 -->
+    <div id="calendarTab" class="erc-tab-content">
+        <div class="erc-card">
+            <div class="erc-card-title">📅 날짜별 조회</div>
+            
+            <!-- 월 선택 -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px; align-items: center;">
+                <button class="erc-btn erc-btn-secondary" onclick="previousMonth()">◀ 이전</button>
+                <div id="monthDisplay" style="font-size: 18px; font-weight: 700; color: #333; min-width: 150px; text-align: center;">2026년 5월</div>
+                <button class="erc-btn erc-btn-secondary" onclick="nextMonth()">다음 ▶</button>
+            </div>
+
+            <!-- 달력 -->
+            <div class="erc-calendar-grid" id="calendar"></div>
+
+            <!-- 선택된 날짜의 보고 목록 -->
+            <div class="erc-reports-list">
+                <div style="font-size: 16px; font-weight: 700; color: #333; margin-bottom: 15px;">
+                    📋 <span id="selectedDateDisplay">날짜를 선택하세요</span>의 보고
+                </div>
+                <div id="reportsList">
+                    <p style="color: #999; font-size: 14px;">날짜를 선택하면 그날의 보고 목록이 표시됩니다</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: 기간 다운로드 -->
+    <div id="downloadTab" class="erc-tab-content">
+        <div class="erc-card">
+            <div class="erc-card-title">📥 기간 다운로드</div>
+            
+            <div class="erc-download-section">
+                <div class="erc-download-input">
+                    <label>시작일</label>
+                    <input type="date" id="startDate" onchange="updatePeriodStats()">
+                </div>
+                <div class="erc-download-input">
+                    <label>종료일</label>
+                    <input type="date" id="endDate" onchange="updatePeriodStats()">
+                </div>
+                <div class="erc-download-input">
+                    <label>데이터 유형</label>
+                    <select id="downloadType" onchange="updatePeriodStats()">
+                        <option value="all">전체 데이터</option>
+                        <option value="emergency">비상주센터만</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="erc-button-group">
+                <button class="erc-btn erc-btn-success" style="flex: 1;" onclick="downloadPeriodData()">📥 다운로드</button>
+            </div>
+
+            <div class="erc-stats-box">
+                <div class="erc-stat-item">
+                    <div class="label">전체 보고</div>
+                    <div class="number" id="totalReports">0</div>
+                </div>
+                <div class="erc-stat-item">
+                    <div class="label">선택된 기간</div>
+                    <div class="number" id="periodReports">0</div>
+                </div>
+                <div class="erc-stat-item">
+                    <div class="label">거점 수</div>
+                    <div class="number" id="hubCount">0</div>
+                </div>
+            </div>
+
+            <div style="background: #f8f9fa; border-radius: 8px; padding: 20px;">
+                <div style="font-size: 16px; font-weight: 700; color: #333; margin-bottom: 15px;">📊 기간 데이터 미리보기</div>
+                <div id="periodPreview" style="max-height: 300px; overflow-y: auto;">
+                    <p style="color: #999; font-size: 14px;">기간을 선택하면 미리보기가 표시됩니다</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 데이터 관리 모달 -->
+<div id="storageModal" class="erc-modal">
+    <div class="erc-modal-content">
+        <div class="erc-modal-header">
+            <h2 style="font-size: 20px; color: #333; margin: 0;">💾 데이터 관리</h2>
+            <button class="erc-close-btn" onclick="closeDataManagement()">✕</button>
+        </div>
+        <div class="erc-modal-body">
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; font-weight: 700; color: #333; margin-bottom: 12px;">📊 저장된 데이터 통계</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; padding: 15px; color: white; text-align: center;">
+                        <div style="font-size: 12px; opacity: 0.9;">총 보고</div>
+                        <div style="font-size: 28px; font-weight: 700;" id="storageReportCount">0</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; padding: 15px; color: white; text-align: center;">
+                        <div style="font-size: 12px; opacity: 0.9;">Confluence 저장</div>
+                        <div style="font-size: 28px; font-weight: 700;">✅</div>
+                    </div>
+                    <div style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 8px; padding: 15px; color: white; text-align: center;">
+                        <div style="font-size: 12px; opacity: 0.9;">사용 공간</div>
+                        <div style="font-size: 28px; font-weight: 700;" id="storageSize">0KB</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 14px; font-weight: 700; color: #333; margin-bottom: 12px;">📋 보고 데이터 목록</div>
+                <div id="storageReportList" style="background: #f8f9fa; border-radius: 8px; padding: 15px; max-height: 300px; overflow-y: auto; font-size: 12px;">
+                    <p style="color: #999;">로딩 중...</p>
+                </div>
+            </div>
+        </div>
+        <div class="erc-modal-footer">
+            <button class="erc-btn erc-btn-success" style="flex: 1;" onclick="exportAllData()">📥 모든 데이터 내보내기</button>
+            <button class="erc-btn erc-btn-secondary" onclick="closeDataManagement()">닫기</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ==================== 전역 변수 ====================
+let allReports = [];
+let currentHub = null;
+let currentMonth = new Date();
+let selectedDate = null;
+let parsedData = null;
+let selectedHub = null;
+let selectedCenter = null;
+
+const hubCenterMapping = {
+    '양지거점': {
+        keyword: ['양지패션', '양지'],
+        centers: ['양지패션센터', '이천라코스테센터', '덕평스타벅스센터', '이천B2C2센터', '용인B2C저온센터', '백암애터미센터', '호법패션센터', '백암푸드나무센터', '이천빽다방센터']
+    },
+    '동탄거점': {
+        keyword: ['동탄공동저온', '동탄더마켓', '동탄'],
+        centers: ['동탄더마켓센터', '동탄코레일센터', '동탄공동저온센터', '남사공동제약센터', '용인B2C1센터', '용인B2C2센터', '평택오피스디포센터']
+    },
+    '군포거점': {
+        keyword: '군포',
+        centers: ['군포B2C센터', '군포이노앤센터']
+    },
+    '여주거점': {
+        keyword: ['여주B2C', '여주'],
+        centers: ['여주B2C센터', '여주성주센터', '이천B2C1센터', '이천B2C3센터', '백사크록스센터', '곤지암B2C센터']
+    }
+};
+
+const emergencyCenterMapping = {
+    '이천라코스테센터': '양지거점',
+    '덕평스타벅스센터': '양지거점',
+    '이천B2C2센터': '양지거점',
+    '용인B2C저온센터': '양지거점',
+    '백암애터미센터': '양지거점',
+    '호법패션센터': '양지거점',
+    '백암푸드나무센터': '양지거점',
+    '이천빽다방센터': '양지거점',
+    '용인B2C1센터': '동탄거점',
+    '용인B2C2센터': '동탄거점',
+    '평택오피스디포센터': '동탄거점',
+    '여주성주센터': '여주거점',
+    '이천B2C1센터': '여주거점',
+    '이천B2C3센터': '여주거점',
+    '백사크록스센터': '여주거점',
+    '곤지암B2C센터': '여주거점',
+    '군포이노앤센터': '군포거점'
+};
+
+// ==================== 초기화 ====================
+window.addEventListener('load', () => {
+    updateDate();
+    initializeFromConfluence();
+});
+
+function updateDate() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    document.getElementById('currentDate').textContent = `📅 ${year}.${month}.${day}`;
+}
+
+async function initializeFromConfluence() {
+    try {
+        console.log('📥 Confluence에서 데이터 로드 중...');
+        updateSyncStatus('📥 로드 중...', '#667eea', '⏳');
+        const reports = await loadFromConfluenceJSON();
+        allReports = reports;
+        if (allReports.length > 0) {
+            console.log(`✅ ${allReports.length}건 로드됨`);
+            const now = new Date().toLocaleTimeString('ko-KR');
+            updateSyncStatus(`동기화 완료 (${allReports.length}건)`, '#10b981', '✅', now);
+        } else {
+            console.log('⚠️ Confluence에 데이터 없음');
+            updateSyncStatus('⚠️ 저장된 데이터 없음', '#ff9800', '⚠️');
+        }
+        updateUI();
+    } catch (error) {
+        console.error('❌ Confluence 로드 실패:', error);
+        updateSyncStatus('❌ 로드 실패', '#dc3545', '❌');
+    }
+}
+
+function updateSyncStatus(message, color, icon, timestamp = null) {
+    const statusIcon = document.getElementById('syncIcon');
+    const statusText = document.getElementById('syncText');
+    const statusTime = document.getElementById('syncTime');
+    
+    if (statusIcon) statusIcon.textContent = icon;
+    if (statusText) {
+        statusText.textContent = message;
+        statusText.style.color = color;
+    }
+    if (timestamp && statusTime) {
+        statusTime.textContent = `(${timestamp})`;
+        statusTime.style.color = color;
+    }
+}
+
+// ==================== Confluence 로드 ====================
+async function loadFromConfluenceJSON() {
+    try {
+        const pageId = getCurrentPageId();
+        if (!pageId) {
+            console.warn('⚠️ Confluence 환경이 아닙니다');
+            return [];
+        }
+        const response = await fetch(`/rest/api/content/${pageId}/child/attachment?expand=version`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+        if (!response.ok) throw new Error('첨부파일 조회 실패');
+        
+        const data = await response.json();
+        const jsonFiles = data.results.filter(file =>
+            file.title.includes('설비장애이력') && file.title.endsWith('.json')
+        );
+        
+        if (jsonFiles.length === 0) return [];
+        
+        const latestFile = jsonFiles.sort((a, b) =>
+            new Date(b.version.when) - new Date(a.version.when)
+        )[0];
+        
+        const fileResponse = await fetch(latestFile._links.download);
+        if (!fileResponse.ok) throw new Error('파일 다운로드 실패');
+        
+        const jsonData = await fileResponse.json();
+        return jsonData.data.map(item => jsonToReport(item));
+    } catch (error) {
+        console.error('❌ Confluence 로드 실패:', error);
+        return [];
+    }
+}
+
+function getCurrentPageId() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const pageId = urlParams.get('pageId');
+    if (pageId) return pageId;
+    if (typeof AJS !== 'undefined' && AJS.params && AJS.params.pageId) return AJS.params.pageId;
+    const metaTag = document.querySelector('meta[name="ajs-page-id"]');
+    if (metaTag) return metaTag.getAttribute('content');
+    if (typeof Confluence !== 'undefined' && Confluence.getPageId) return Confluence.getPageId();
+    return null;
+}
+
+function jsonToReport(jsonData) {
+    return {
+        id: jsonData.id,
+        date: jsonData.date,
+        selectedHub: jsonData.selectedHub,
+        selectedCenter: jsonData.selectedCenter,
+        equipment: jsonData.equipment,
+        cause: jsonData.cause,
+        worker: jsonData.worker,
+        reportDateTime_time: jsonData.reportDateTime_time,
+        arrivalDateTime_time: jsonData.arrivalDateTime_time,
+        actionStartTime: jsonData.actionStartTime,
+        actionEndTime: jsonData.actionEndTime,
+        actionDuration: jsonData.actionDuration,
+        timestamp: jsonData.timestamp,
+        isEmergency: jsonData.isEmergency
+    };
+}
+
+// ==================== 탭 전환 ====================
+function switchTab(tab) {
+    document.querySelectorAll('.erc-tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.erc-tab-btn').forEach(el => el.classList.remove('active'));
+
+    if (tab === 'summary') {
+        document.getElementById('summaryTab').classList.add('active');
+        document.querySelectorAll('.erc-tab-btn')[0].classList.add('active');
+        updateSummaryDashboard();
+    } else if (tab === 'input') {
+        document.getElementById('inputTab').classList.add('active');
+        document.querySelectorAll('.erc-tab-btn')[1].classList.add('active');
+    } else if (tab === 'calendar') {
+        document.getElementById('calendarTab').classList.add('active');
+        document.querySelectorAll('.erc-tab-btn')[2].classList.add('active');
+        renderCalendar();
+    } else if (tab === 'download') {
+        document.getElementById('downloadTab').classList.add('active');
+        document.querySelectorAll('.erc-tab-btn')[3].classList.add('active');
+        updateDownloadStats();
+    }
+}
+
+// ==================== 종합 요약 (센터별 현황) ====================
+function updateSummaryDashboard() {
+    renderHubSelector();
+    if (!currentHub) {
+        currentHub = Object.keys(hubCenterMapping)[0];
+    }
+    updateHubData(currentHub);
+}
+
+function renderHubSelector() {
+    const selector = document.getElementById('hubSelector');
+    selector.innerHTML = '';
+    
+    Object.keys(hubCenterMapping).forEach(hub => {
+        const btn = document.createElement('button');
+        btn.className = 'erc-hub-btn' + (hub === currentHub ? ' active' : '');
+        btn.textContent = `🏢 ${hub}`;
+        btn.onclick = () => selectHub(hub);
+        selector.appendChild(btn);
+    });
+}
+
+function selectHub(hub) {
+    currentHub = hub;
+    renderHubSelector();
+    updateHubData(hub);
+    closeDetail();
+}
+
+function updateHubData(hub) {
+    const hubReports = allReports.filter(r => r.selectedHub === hub);
+    
+    // 센터별 집계
+    const centerStats = {};
+    hubReports.forEach(report => {
+        if (!centerStats[report.selectedCenter]) {
+            centerStats[report.selectedCenter] = {
+                count: 0,
+                totalResponseTime: 0,
+                totalRecoveryTime: 0,
+                responseCount: 0,
+                recoveryCount: 0,
+                equipments: {}
+            };
+        }
+        centerStats[report.selectedCenter].count++;
+        
+        if (report.reportDateTime_time && report.arrivalDateTime_time) {
+            const responseTime = calculateMinutesBetween(report.reportDateTime_time, report.arrivalDateTime_time);
+            centerStats[report.selectedCenter].totalResponseTime += responseTime;
+            centerStats[report.selectedCenter].responseCount++;
+        }
+        
+        if (report.actionStartTime && report.actionEndTime) {
+            const recoveryTime = calculateMinutesBetween(report.actionStartTime, report.actionEndTime);
+            centerStats[report.selectedCenter].totalRecoveryTime += recoveryTime;
+            centerStats[report.selectedCenter].recoveryCount++;
+        }
+        
+        // 설비별 집계
+        if (!centerStats[report.selectedCenter].equipments[report.equipment]) {
+            centerStats[report.selectedCenter].equipments[report.equipment] = {
+                count: 0,
+                totalResponseTime: 0,
+                totalRecoveryTime: 0,
+                responseCount: 0,
+                recoveryCount: 0,
+                reasons: []
+            };
+        }
+        centerStats[report.selectedCenter].equipments[report.equipment].count++;
+        
+        if (report.reportDateTime_time && report.arrivalDateTime_time) {
+            const responseTime = calculateMinutesBetween(report.reportDateTime_time, report.arrivalDateTime_time);
+            centerStats[report.selectedCenter].equipments[report.equipment].totalResponseTime += responseTime;
+            centerStats[report.selectedCenter].equipments[report.equipment].responseCount++;
+        }
+        
+        if (report.actionStartTime && report.actionEndTime) {
+            const recoveryTime = calculateMinutesBetween(report.actionStartTime, report.actionEndTime);
+            centerStats[report.selectedCenter].equipments[report.equipment].totalRecoveryTime += recoveryTime;
+            centerStats[report.selectedCenter].equipments[report.equipment].recoveryCount++;
+        }
+        
+        if (report.cause) {
+            centerStats[report.selectedCenter].equipments[report.equipment].reasons.push(report.cause);
+        }
+    });
+    
+    // KPI 업데이트
+    const totalCount = hubReports.length;
+    const totalTime = Object.values(centerStats).reduce((sum, center) => {
+        return sum + center.totalRecoveryTime;
+    }, 0);
+    
+    document.getElementById('kpiTotal').textContent = totalCount;
+    document.getElementById('kpiTime').textContent = Math.round(totalTime / 60);
+    document.getElementById('centerCount').textContent = Object.keys(centerStats).length;
+    
+    // 평균 시간 계산
+    let totalResponseTime = 0, totalResponseCount = 0;
+    let totalRecoveryTime = 0, totalRecoveryCount = 0;
+    
+    Object.values(centerStats).forEach(center => {
+        totalResponseTime += center.totalResponseTime;
+        totalResponseCount += center.responseCount;
+        totalRecoveryTime += center.totalRecoveryTime;
+        totalRecoveryCount += center.recoveryCount;
+    });
+    
+    const avgResponse = totalResponseCount > 0 ? Math.round(totalResponseTime / totalResponseCount) : 0;
+    const avgRecovery = totalRecoveryCount > 0 ? Math.round(totalRecoveryTime / totalRecoveryCount) : 0;
+    
+    document.getElementById('avgResponse').textContent = avgResponse + '분';
+    document.getElementById('avgRecovery').textContent = avgRecovery + '분';
+    
+    // 최대 작업 센터
+    let maxCenter = null;
+    let maxCount = 0;
+    Object.entries(centerStats).forEach(([center, stats]) => {
+        if (stats.count > maxCount) {
+            maxCount = stats.count;
+            maxCenter = center;
+        }
+    });
+    document.getElementById('maxCenter').textContent = maxCenter || '-';
+    
+    // 센터 원형 그래프 렌더링
+    renderCenterCircles(centerStats);
+}
+
+function renderCenterCircles(centerStats) {
+    const container = document.getElementById('centerCircles');
+    container.innerHTML = '';
+    
+    const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B88B'];
+    let colorIndex = 0;
+    
+    Object.entries(centerStats).forEach(([centerName, stats]) => {
+        const color = colors[colorIndex % colors.length];
+        colorIndex++;
+        
+        const avgResponse = stats.responseCount > 0 ? Math.round(stats.totalResponseTime / stats.responseCount) : 0;
+        const avgRecovery = stats.recoveryCount > 0 ? Math.round(stats.totalRecoveryTime / stats.recoveryCount) : 0;
+        const totalTime = Math.round(stats.totalRecoveryTime / 60);
+        
+        const html = `
+            <div class="erc-center-circle" onclick="showCenterDetail('${centerName}', ${stats.count}, ${avgResponse}, ${avgRecovery}, ${totalTime})">
+                <div class="erc-circle-chart" style="background: ${color};">
+                    <div class="erc-circle-inner">
+                        <div class="erc-circle-number" style="color: ${color};">${stats.count}</div>
+                        <div class="erc-circle-label">건</div>
+                    </div>
+                </div>
+                <div class="erc-center-name">${centerName}</div>
+            </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+function showCenterDetail(centerName, count, avgResponse, avgRecovery, totalTime) {
+    const centerReports = allReports.filter(r => r.selectedHub === currentHub && r.selectedCenter === centerName);
+    
+    // 설비별 집계
+    const equipmentStats = {};
+    centerReports.forEach(report => {
+        if (!equipmentStats[report.equipment]) {
+            equipmentStats[report.equipment] = {
+                count: 0,
+                totalResponseTime: 0,
+                totalRecoveryTime: 0,
+                responseCount: 0,
+                recoveryCount: 0,
+                reasons: []
+            };
+        }
+        equipmentStats[report.equipment].count++;
+        
+        if (report.reportDateTime_time && report.arrivalDateTime_time) {
+            const responseTime = calculateMinutesBetween(report.reportDateTime_time, report.arrivalDateTime_time);
+            equipmentStats[report.equipment].totalResponseTime += responseTime;
+            equipmentStats[report.equipment].responseCount++;
+        }
+        
+        if (report.actionStartTime && report.actionEndTime) {
+            const recoveryTime = calculateMinutesBetween(report.actionStartTime, report.actionEndTime);
+            equipmentStats[report.equipment].totalRecoveryTime += recoveryTime;
+            equipmentStats[report.equipment].recoveryCount++;
+        }
+        
+        if (report.cause && !equipmentStats[report.equipment].reasons.includes(report.cause)) {
+            equipmentStats[report.equipment].reasons.push(report.cause);
+        }
+    });
+    
+    document.getElementById('detailCenterName').textContent = centerName;
+    document.getElementById('detailTotalCount').textContent = count + '건';
+    document.getElementById('detailAvgResponse').textContent = avgResponse + '분';
+    document.getElementById('detailAvgRecovery').textContent = avgRecovery + '분';
+    document.getElementById('detailTotalTime').textContent = totalTime + '시간';
+    
+    renderEquipmentList(equipmentStats);
+    document.getElementById('detailSection').classList.add('active');
+    document.getElementById('detailSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+function renderEquipmentList(equipmentStats) {
+    const container = document.getElementById('equipmentList');
+    container.innerHTML = '';
+    
+    const sorted = Object.entries(equipmentStats)
+        .sort((a, b) => b[1].count - a[1].count)
+        .slice(0, 10);
+    
+    sorted.forEach(([equipment, stats], index) => {
+        const avgResponse = stats.responseCount > 0 ? Math.round(stats.totalResponseTime / stats.responseCount) : 0;
+        const avgRecovery = stats.recoveryCount > 0 ? Math.round(stats.totalRecoveryTime / stats.recoveryCount) : 0;
+        const reason = stats.reasons.length > 0 ? stats.reasons[0] : '정보 없음';
+        
+        const html = `
+            <div class="erc-equipment-item">
+                <div class="erc-equipment-info">
+                    <div style="display: flex; align-items: center;">
+                        <div class="erc-equipment-rank">${index + 1}</div>
+                        <div class="erc-equipment-name">${equipment}</div>
+                    </div>
+                    <div class="erc-equipment-count">${stats.count}건</div>
+                </div>
+                <div class="erc-equipment-stats">
+                    <div class="erc-stat">
+                        <div class="erc-stat-label">평균 응답</div>
+                        <div class="erc-stat-value">${avgResponse}분</div>
+                    </div>
+                    <div class="erc-stat">
+                        <div class="erc-stat-label">평균 복구</div>
+                        <div class="erc-stat-value">${avgRecovery}분</div>
+                    </div>
+                    <div class="erc-stat">
+                        <div class="erc-stat-label">평균 소요</div>
+                        <div class="erc-stat-value">${avgRecovery - avgResponse}분</div>
+                    </div>
+                </div>
+                <div class="erc-equipment-reason">
+                    <div class="erc-reason-label">주요 장애 사유</div>
+                    <div>${reason}</div>
+                </div>
+            </div>
+        `;
+        container.innerHTML += html;
+    });
+}
+
+function closeDetail() {
+    document.getElementById('detailSection').classList.remove('active');
+}
+
+function calculateMinutesBetween(timeStr1, timeStr2) {
+    if (!timeStr1 || !timeStr2) return 0;
+    try {
+        const [h1, m1] = timeStr1.split(':').map(Number);
+        const [h2, m2] = timeStr2.split(':').map(Number);
+        const minutes1 = h1 * 60 + m1;
+        const minutes2 = h2 * 60 + m2;
+        return Math.abs(minutes2 - minutes1);
+    } catch (e) {
+        return 0;
+    }
+}
+
+// ==================== 데이터 입력 ====================
+function parseData() {
+    const text = document.getElementById('rawText').value;
+    if (!text.trim()) {
+        showMessage('⚠️ 텍스트를 입력해주세요!', 'error');
+        return;
+    }
+
+    const titleMatch = text.match(/\[보고\].*?(?=\n)/);
+    const reportDateMatch = text.match(/\((\d{2})년\s*(\d{1,2})월\s*(\d{1,2})일\)/);
+    const equipmentMatch = text.match(/설비명\s*:\s*(.+?)(?=\n)/);
+    const causeMatch = text.match(/원\s+인\s*:\s*(.+?)(?=\n)/);
+    const reportTimeMatch = text.match(/장애접수시간\s*:\s*(.+?)(?=\n)/);
+    const arrivalTimeMatch = text.match(/현장도착시간\s*:\s*(.+?)(?=\n)/);
+    const actionTimeMatch = text.match(/조치시간\s*:\s*총\s*(\d+분)\s*\((.+?)\s*~\s*(.+?)\)/);
+    const workerMatch = text.match(/\(조치자\s*:\s*(.+?)\)/);
+
+    let troubleDate = '';
+    if (reportDateMatch) {
+        const year = reportDateMatch[1];
+        const month = reportDateMatch[2].padStart(2, '0');
+        const day = reportDateMatch[3].padStart(2, '0');
+        troubleDate = `20${year}-${month}-${day}`;
+    }
+
+    let reportTime = '';
+    if (reportTimeMatch) {
+        const timeStr = reportTimeMatch[1].trim();
+        const timeRegex = /(\d{1,2})시\s*(\d{1,2})분/;
+        const timeMatch = timeStr.match(timeRegex);
+        if (timeMatch) {
+            const hour = timeMatch[1].padStart(2, '0');
+            const minute = timeMatch[2].padStart(2, '0');
+            reportTime = `${hour}:${minute}`;
+        }
+    }
+
+    let arrivalTime = '';
+    if (arrivalTimeMatch) {
+        const timeStr = arrivalTimeMatch[1].trim();
+        const timeRegex = /(\d{1,2})시\s*(\d{1,2})분/;
+        const timeMatch = timeStr.match(timeRegex);
+        if (timeMatch) {
+            const hour = timeMatch[1].padStart(2, '0');
+            const minute = timeMatch[2].padStart(2, '0');
+            arrivalTime = `${hour}:${minute}`;
+        }
+    }
+
+    let actionStartTime = '';
+    let actionEndTime = '';
+    if (actionTimeMatch) {
+        const startStr = actionTimeMatch[2].trim();
+        const startRegex = /(\d{1,2})시\s*(\d{1,2})분/;
+        const startMatch = startStr.match(startRegex);
+        if (startMatch) {
+            const hour = startMatch[1].padStart(2, '0');
+            const minute = startMatch[2].padStart(2, '0');
+            actionStartTime = `${hour}:${minute}`;
+        }
+        
+        const endStr = actionTimeMatch[3].trim();
+        const endRegex = /(\d{1,2})시\s*(\d{1,2})분/;
+        const endMatch = endStr.match(endRegex);
+        if (endMatch) {
+            const hour = endMatch[1].padStart(2, '0');
+            const minute = endMatch[2].padStart(2, '0');
+            actionEndTime = `${hour}:${minute}`;
+        }
+    }
+
+    parsedData = {
+        title: titleMatch ? titleMatch[0] : '',
+        troubleDate: troubleDate,
+        equipment: equipmentMatch ? equipmentMatch[1].trim() : '',
+        cause: causeMatch ? causeMatch[1].trim() : '',
+        reportDateTime_time: reportTime,
+        arrivalDateTime_time: arrivalTime,
+        actionStartTime: actionStartTime,
+        actionEndTime: actionEndTime,
+        actionDuration: actionTimeMatch ? actionTimeMatch[1] : '',
+        worker: workerMatch ? workerMatch[1].trim() : ''
+    };
+
+    document.getElementById('troubleDateDisplay').textContent = troubleDate || '-';
+    document.getElementById('equipmentDisplay').textContent = parsedData.equipment || '-';
+    document.getElementById('causeDisplay').textContent = parsedData.cause || '-';
+    document.getElementById('reportTimeDisplay').textContent = reportTime || '-';
+    document.getElementById('arrivalTimeDisplay').textContent = arrivalTime || '-';
+    document.getElementById('actionTimeDisplay').textContent = (actionStartTime && actionEndTime) ? `${actionStartTime} ~ ${actionEndTime}` : '-';
+    document.getElementById('workerDisplay').textContent = parsedData.worker || '-';
+
+    matchHubAndCenter(parsedData.title);
+    showMessage('✅ 데이터 파싱 완료!', 'success');
+}
+
+function matchHubAndCenter(title) {
+    selectedHub = null;
+    selectedCenter = null;
+    
+    for (const [hubName, hubData] of Object.entries(hubCenterMapping)) {
+        let isMatched = false;
+        if (Array.isArray(hubData.keyword)) {
+            isMatched = hubData.keyword.some(kw => title.includes(kw));
+        } else {
+            isMatched = title.includes(hubData.keyword);
+        }
+        
+        if (isMatched) {
+            selectedHub = hubName;
+            document.getElementById('hubDisplay').textContent = hubName;
+            document.getElementById('hubStatus').innerHTML = '<span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #d4edda; color: #155724; margin-top: 8px;">✅ 자동 매칭</span>';
+            
+            const extractedCenterName = extractCenterName(title);
+            let matchedCenter = null;
+            if (extractedCenterName) {
+                matchedCenter = hubData.centers.find(center =>
+                    center.includes(extractedCenterName) || extractedCenterName.includes(center.split('센터')[0])
+                );
+            }
+            
+            if (matchedCenter) {
+                selectedCenter = matchedCenter;
+                document.getElementById('centerDisplay').textContent = matchedCenter;
+                document.getElementById('centerStatus').innerHTML = '<span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #d4edda; color: #155724; margin-top: 8px;">✅ 자동 매칭</span>';
+            } else {
+                document.getElementById('centerDisplay').textContent = '-';
+                document.getElementById('centerStatus').innerHTML = '<span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #fff3cd; color: #856404; margin-top: 8px;">⚠️ 직접 선택 필요</span>';
+            }
+            return;
+        }
+    }
+    
+    document.getElementById('hubDisplay').textContent = '-';
+    document.getElementById('hubStatus').innerHTML = '<span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #f8d7da; color: #721c24; margin-top: 8px;">❌ 매칭 실패</span>';
+    document.getElementById('centerDisplay').textContent = '-';
+    document.getElementById('centerStatus').innerHTML = '<span style="display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; background: #f8d7da; color: #721c24; margin-top: 8px;">❌ 매칭 실패</span>';
+}
+
+function extractCenterName(title) {
+    const match = title.match(/\[보고\]\s*(.+?)\s*(?:센터|설비|보고)/);
+    if (match) {
+        return match[1].trim();
+    }
+    return null;
+}
+
+function submitData() {
+    if (!parsedData) {
+        showMessage('⚠️ 먼저 데이터를 파싱해주세요!', 'error');
+        return;
+    }
+    if (!selectedHub || !selectedCenter) {
+        showMessage('⚠️ 거점과 센터를 선택해주세요!', 'error');
+        return;
+    }
+
+    const currentData = {
+        id: Date.now() + Math.random(),
+        date: parsedData.troubleDate,
+        selectedHub: selectedHub,
+        selectedCenter: selectedCenter,
+        isEmergency: emergencyCenterMapping[selectedCenter] ? true : false,
+        equipment: parsedData.equipment,
+        cause: parsedData.cause,
+        worker: parsedData.worker,
+        reportDateTime_date: parsedData.troubleDate,
+        reportDateTime_time: parsedData.reportDateTime_time,
+        arrivalDateTime_date: parsedData.troubleDate,
+        arrivalDateTime_time: parsedData.arrivalDateTime_time,
+        actionStartDate: parsedData.troubleDate,
+        actionStartTime: parsedData.actionStartTime,
+        actionEndDate: parsedData.troubleDate,
+        actionEndTime: parsedData.actionEndTime,
+        actionDuration: parsedData.actionDuration,
+        action: '',
+        timestamp: new Date().toLocaleString('ko-KR'),
+        createdAt: new Date().toISOString(),
+        source: 'manual_input'
+    };
+
+    allReports.push(currentData);
+    saveToConfluence(allReports);
+    
+    addToHistory(parsedData, selectedHub, selectedCenter);
+    showMessage('✅ 데이터가 저장되었습니다!', 'success');
+    
+    setTimeout(() => {
+        clearInput();
+        updateUI();
+    }, 1500);
+}
+
+function addToHistory(data, hub, center) {
+    const historyDiv = document.getElementById('history');
+    if (historyDiv.children.length === 1 && historyDiv.children[0].textContent.includes('아직')) {
+        historyDiv.innerHTML = '';
+    }
+    
+    const entry = document.createElement('div');
+    entry.className = 'erc-history-item';
+    entry.innerHTML = `
+        <div class="equipment">${data.equipment}</div>
+        <div class="info">거점: ${hub} | 센터: ${center} | 조치자: ${data.worker}</div>
+        <div class="info">${data.timestamp}</div>
+    `;
+    historyDiv.insertBefore(entry, historyDiv.firstChild);
+}
+
+function clearInput() {
+    document.getElementById('rawText').value = '';
+    document.getElementById('troubleDateDisplay').textContent = '-';
+    document.getElementById('equipmentDisplay').textContent = '-';
+    document.getElementById('causeDisplay').textContent = '-';
+    document.getElementById('reportTimeDisplay').textContent = '-';
+    document.getElementById('arrivalTimeDisplay').textContent = '-';
+    document.getElementById('actionTimeDisplay').textContent = '-';
+    document.getElementById('workerDisplay').textContent = '-';
+    document.getElementById('hubDisplay').textContent = '-';
+    document.getElementById('hubStatus').innerHTML = '';
+    document.getElementById('centerDisplay').textContent = '-';
+    document.getElementById('centerStatus').innerHTML = '';
+    document.getElementById('message').style.display = 'none';
+    parsedData = null;
+    selectedHub = null;
+    selectedCenter = null;
+}
+
+function showMessage(msg, type) {
+    const messageDiv = document.getElementById('message');
+    messageDiv.textContent = msg;
+    messageDiv.className = 'erc-message ' + type;
+    messageDiv.style.display = 'block';
+
+    if (type !== 'error') {
+        setTimeout(() => messageDiv.style.display = 'none', 3000);
+    }
+}
+
+// ==================== 날짜별 조회 ====================
+function renderCalendar() {
+    const year = currentMonth.getFullYear();
+    const month = currentMonth.getMonth();
+    const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'];
+    
+    document.getElementById('monthDisplay').textContent = `${year}년 ${monthNames[month]}`;
+
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDayOfWeek = firstDay.getDay();
+
+    let calendarHTML = '';
+    const dayNames = ['일', '월', '화', '수', '목', '금', '토'];
+    
+    dayNames.forEach(day => {
+        calendarHTML += `<div style="text-align: center; font-weight: 700; color: #667eea; padding: 10px; font-size: 12px;">${day}</div>`;
+    });
+
+    for (let i = 0; i < startingDayOfWeek; i++) {
+        calendarHTML += '<div></div>';
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const reportsForDay = allReports.filter(r => r.date === dateStr);
+        const count = reportsForDay.length;
+        const isSelected = selectedDate === dateStr;
+
+        let bgColor = '#f5f5f5';
+        let textColor = '#999';
+        
+        if (isSelected) {
+            bgColor = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            textColor = 'white';
+        } else if (count > 0) {
+            bgColor = '#e8f5e9';
+            textColor = '#2e7d32';
+        }
+
+        calendarHTML += `
+            <button class="erc-calendar-btn" onclick="selectDate('${dateStr}')" style="background: ${bgColor}; color: ${textColor};">
+                <div style="font-size: 14px;">${day}</div>
+                ${count > 0 ? `<div style="font-size: 11px; opacity: 0.8;">${count}건</div>` : ''}
+            </button>
+        `;
+    }
+    
+    document.getElementById('calendar').innerHTML = calendarHTML;
+}
+
+function selectDate(dateStr) {
+    selectedDate = dateStr;
+    const reportsForDay = allReports.filter(r => r.date === dateStr);
+    const date = new Date(dateStr + 'T00:00:00');
+    const dateDisplay = date.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+    
+    document.getElementById('selectedDateDisplay').textContent = `${dateDisplay} (${reportsForDay.length}건)`;
+    
+    let reportsHTML = '';
+    if (reportsForDay.length === 0) {
+        reportsHTML = '<p style="color: #999; font-size: 14px;">이 날짜에 보고가 없습니다</p>';
+    } else {
+        reportsForDay.forEach((report, index) => {
+            reportsHTML += `
+                <div class="erc-report-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <div style="font-weight: 700; color: #333;">${index + 1}. ${report.equipment}</div>
+                        <div style="font-size: 12px; color: #999;">${report.timestamp}</div>
+                    </div>
+                    <div style="font-size: 13px; color: #555;">
+                        <div><strong>거점:</strong> ${report.selectedHub} | <strong>센터:</strong> ${report.selectedCenter}</div>
+                        <div><strong>원인:</strong> ${report.cause}</div>
+                        <div><strong>조치자:</strong> ${report.worker}</div>
+                        <div><strong>장애접수:</strong> ${report.reportDateTime_time}</div>
+                        <div><strong>조치시간:</strong> ${report.actionStartTime} ~ ${report.actionEndTime}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+    
+    document.getElementById('reportsList').innerHTML = reportsHTML;
+    renderCalendar();
+}
+
+function previousMonth() {
+    currentMonth.setMonth(currentMonth.getMonth() - 1);
+    renderCalendar();
+}
+
+function nextMonth() {
+    currentMonth.setMonth(currentMonth.getMonth() + 1);
+    renderCalendar();
+}
+
+// ==================== 기간 다운로드 ====================
+function updateDownloadStats() {
+    document.getElementById('totalReports').textContent = allReports.length;
+    
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    const lastDay = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+    
+    document.getElementById('startDate').valueAsDate = firstDay;
+    document.getElementById('endDate').valueAsDate = lastDay;
+    
+    updatePeriodStats();
+}
+
+function updatePeriodStats() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    const downloadType = document.getElementById('downloadType').value;
+    
+    if (!startDate || !endDate) return;
+    
+    let periodReports = allReports.filter(r => r.date >= startDate && r.date <= endDate);
+    if (downloadType === 'emergency') {
+        periodReports = periodReports.filter(r => r.isEmergency);
+    }
+    
+    const hubs = new Set(periodReports.map(r => r.selectedHub));
+    document.getElementById('periodReports').textContent = periodReports.length;
+    document.getElementById('hubCount').textContent = hubs.size;
+    
+    let previewHTML = '';
+    if (periodReports.length === 0) {
+        previewHTML = '<p style="color: #999; font-size: 14px;">선택된 기간에 데이터가 없습니다</p>';
+    } else {
+        previewHTML = `<p style="color: #666; font-size: 13px; margin-bottom: 10px;"><strong>${periodReports.length}건</strong>의 보고가 있습니다</p>`;
+        periodReports.slice(0, 5).forEach((report, index) => {
+            previewHTML += `
+                <div style="background: white; border-left: 4px solid #667eea; padding: 10px; margin-bottom: 8px; border-radius: 4px; font-size: 12px;">
+                    <div><strong>${report.equipment}</strong> - ${report.selectedHub} / ${report.selectedCenter}</div>
+                    <div style="color: #999;">${report.timestamp}</div>
+                </div>
+            `;
+        });
+        if (periodReports.length > 5) {
+            previewHTML += `<p style="color: #999; font-size: 12px; text-align: center;">외 ${periodReports.length - 5}건...</p>`;
+        }
+    }
+    document.getElementById('periodPreview').innerHTML = previewHTML;
+}
+
+function downloadPeriodData() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    if (!startDate || !endDate) {
+        showMessage('⚠️ 시작일과 종료일을 선택해주세요!', 'error');
+        return;
+    }
+    
+    let periodReports = allReports.filter(r => r.date >= startDate && r.date <= endDate);
+    
+    if (periodReports.length === 0) {
+        showMessage('⚠️ 선택된 기간에 데이터가 없습니다!', 'error');
+        return;
+    }
+    
+    // CSV 다운로드
+    const headers = ['No.', '날짜', '거점', '센터', '설비명', '원인', '조치자', '장애접수', '현장도착', '조치시작', '조치종료', '입력시간'];
+    const rows = periodReports.map((report, index) => [
+        index + 1,
+        report.date || '-',
+        report.selectedHub || '-',
+        report.selectedCenter || '-',
+        report.equipment || '-',
+        report.cause || '-',
+        report.worker || '-',
+        report.reportDateTime_time || '-',
+        report.arrivalDateTime_time || '-',
+        report.actionStartTime || '-',
+        report.actionEndTime || '-',
+        report.timestamp || '-'
+    ]);
+    
+    const csvContent = [
+        headers.map(h => `"${h}"`).join(','),
+        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.setAttribute('href', URL.createObjectURL(blob));
+    link.setAttribute('download', `설비장애보고_${startDate}_${endDate}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showMessage(`✅ ${periodReports.length}건의 데이터가 다운로드되었습니다!`, 'success');
+}
+
+// ==================== 데이터 관리 ====================
+function showDataManagement() {
+    document.getElementById('storageModal').classList.add('active');
+    refreshStorageOverview();
+}
+
+function closeDataManagement() {
+    document.getElementById('storageModal').classList.remove('active');
+}
+
+function refreshStorageOverview() {
+    document.getElementById('storageReportCount').textContent = allReports.length;
+    const storageSize = (JSON.stringify(allReports).length / 1024).toFixed(2);
+    document.getElementById('storageSize').textContent = storageSize + 'KB';
+    
+    let reportHTML = '';
+    if (allReports.length === 0) {
+        reportHTML = '<p style="color: #999;">저장된 보고가 없습니다</p>';
+    } else {
+        allReports.forEach((report, index) => {
+            reportHTML += `
+                <div style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 6px; border-left: 4px solid #667eea;">
+                    <div style="font-weight: 600; color: #333; margin-bottom: 4px;">${index + 1}. ${report.equipment}</div>
+                    <div style="font-size: 11px; color: #666;">📅 ${report.date} | 🏢 ${report.selectedHub} / ${report.selectedCenter}</div>
+                </div>
+            `;
+        });
+    }
+    document.getElementById('storageReportList').innerHTML = reportHTML;
+}
+
+function exportAllData() {
+    if (allReports.length === 0) {
+        showMessage('⚠️ 내보낼 데이터가 없습니다', 'error');
+        return;
+    }
+    
+    const headers = ['No.', '날짜', '거점', '센터', '설비명', '원인', '조치자', '장애접수', '현장도착', '조치시작', '조치종료', '입력시간'];
+    const rows = allReports.map((report, index) => [
+        index + 1,
+        report.date || '-',
+        report.selectedHub || '-',
+        report.selectedCenter || '-',
+        report.equipment || '-',
+        report.cause || '-',
+        report.worker || '-',
+        report.reportDateTime_time || '-',
+        report.arrivalDateTime_time || '-',
+        report.actionStartTime || '-',
+        report.actionEndTime || '-',
+        report.timestamp || '-'
+    ]);
+    
+    const csvContent = [
+        headers.map(h => `"${h}"`).join(','),
+        ...rows.map(row => row.map(cell => `"${cell}"`).join(','))
+    ].join('\n');
+    
+    const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.setAttribute('href', URL.createObjectURL(blob));
+    link.setAttribute('download', `설비장애보고_전체_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    showMessage(`✅ ${allReports.length}건의 데이터가 내보내졌습니다!`, 'success');
+}
+
+// ==================== 동기화 ====================
+async function saveToConfluence(reports) {
+    const pageId = getCurrentPageId();
+    if (!pageId) {
+        console.warn('⚠️ Confluence 환경이 아닙니다');
+        return false;
+    }
+    
+    try {
+        updateSyncStatus('📤 저장 중...', '#667eea', '⏳');
+        
+        const jsonData = {
+            version: '1.0',
+            exportedAt: new Date().toISOString(),
+            totalRecords: reports.length,
+            data: reports.map(r => ({
+                id: r.id,
+                date: r.date,
+                selectedHub: r.selectedHub,
+                selectedCenter: r.selectedCenter,
+                equipment: r.equipment,
+                cause: r.cause,
+                worker: r.worker,
+                reportDateTime_time: r.reportDateTime_time,
+                arrivalDateTime_time: r.arrivalDateTime_time,
+                actionStartTime: r.actionStartTime,
+                actionEndTime: r.actionEndTime,
+                actionDuration: r.actionDuration,
+                timestamp: r.timestamp,
+                isEmergency: r.isEmergency
+            }))
+        };
+        
+        const jsonString = JSON.stringify(jsonData, null, 2);
+        const jsonBlob = new Blob([jsonString], { type: 'application/json' });
+        const jsonFile = new File(
+            [jsonBlob],
+            `설비장애이력_${new Date().toISOString().split('T')[0]}.json`,
+            { type: 'application/json' }
+        );
+        
+        await uploadFileToConfluence(pageId, jsonFile);
+        
+        const now = new Date().toLocaleTimeString('ko-KR');
+        updateSyncStatus(`동기화 완료 (${reports.length}건)`, '#10b981', '✅', now);
+        return true;
+    } catch (error) {
+        console.error('❌ Confluence 저장 실패:', error);
+        updateSyncStatus('❌ 저장 실패', '#dc3545', '❌');
+        return false;
+    }
+}
+
+async function uploadFileToConfluence(pageId, file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    const url = `/rest/api/content/${pageId}/child/attachment`;
+    
+    const listResponse = await fetch(url, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+    });
+    
+    if (listResponse.ok) {
+        const data = await listResponse.json();
+        const existingFile = data.results.find(f => f.title === file.name);
+        if (existingFile) {
+            await fetch(`/rest/api/content/${existingFile.id}`, {
+                method: 'DELETE',
+                headers: { 'X-Atlassian-Token': 'no-check' }
+            });
+        }
+    }
+    
+    const uploadResponse = await fetch(url, {
+        method: 'POST',
+        headers: { 'X-Atlassian-Token': 'no-check' },
+        body: formData
+    });
+    
+    if (!uploadResponse.ok) {
+        throw new Error('파일 업로드 실패');
+    }
+    
+    return await uploadResponse.json();
+}
+
+async function manualSync() {
+    if (allReports.length === 0) {
+        showMessage('⚠️ 동기화할 데이터가 없습니다.', 'error');
+        return;
+    }
+    
+    const syncButton = event.target;
+    syncButton.disabled = true;
+    syncButton.style.opacity = '0.6';
+    
+    const success = await saveToConfluence(allReports);
+    if (success) {
+        showMessage(`✅ Confluence 동기화 완료!\n\n📊 동기화된 데이터: ${allReports.length}건`, 'success');
+    } else {
+        showMessage('❌ 동기화 중 오류 발생', 'error');
+    }
+    
+    setTimeout(() => {
+        syncButton.disabled = false;
+        syncButton.style.opacity = '1';
+    }, 1000);
+}
+
+// ==================== UI 업데이트 ====================
+function updateUI() {
+    updateSummaryDashboard();
+    renderCalendar();
+    updateDownloadStats();
+}
+</script>
+</body>
+</html>
